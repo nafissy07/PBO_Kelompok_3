@@ -136,6 +136,26 @@ input::placeholder { color: var(--lembut) !important; opacity: 1; }
 [class*="st-key-mn_"] button p { font-size: .78rem; }
 [class*="st-key-mn_hapus_"] button { background: #B5483A; }
 .stApp [class*="st-key-mn_hapus_"] button p { color: #fff; }
+
+/* ---------- jendela struk ---------- */
+[role="dialog"] { background: var(--kartu) !important; border-radius: 18px !important; }
+[role="dialog"] [data-testid="stMarkdownContainer"] p, [role="dialog"] h2 { color: var(--teks); }
+.struk { text-align: center; color: var(--teks); padding: 0 .2rem .6rem; }
+.struk-nama { font-size: 1.7rem; font-weight: 800; letter-spacing: .5px; color: var(--teks); }
+.struk-meta { font-size: .72rem; color: var(--lembut); line-height: 1.5; }
+.struk-garis { border-top: 1.5px dotted var(--garis-tebal); margin: .7rem 0; }
+.struk-baris { display: flex; justify-content: space-between; gap: 1rem; text-align: left; font-size: .85rem; font-weight: 600; padding: .12rem 0; color: var(--teks); }
+.struk-baris.besar { font-size: 1.05rem; font-weight: 800; }
+.struk-terima { font-size: .72rem; color: var(--lembut); margin-top: .8rem; }
+[class*="st-key-struk_"] button { width: 100%; min-height: 2.6rem; border: none; border-radius: 999px; font-weight: 700; background: var(--tile); color: var(--teks); }
+[class*="st-key-struk_"] button p { color: inherit !important; }
+[class*="st-key-struk_tutup"] button { background: var(--aksen); color: #fff; }
+@media print {
+  [data-testid="stSidebar"], [data-testid="stHeader"], [data-testid="stMain"] { visibility: hidden !important; }
+  [role="dialog"], [role="dialog"] * { visibility: visible !important; }
+  [role="dialog"] { position: fixed !important; left: 0; top: 0; width: 100% !important; box-shadow: none !important; }
+  [class*="st-key-struk_"], [role="dialog"] button, [role="dialog"] iframe { display: none !important; }
+}
 """
 
 
