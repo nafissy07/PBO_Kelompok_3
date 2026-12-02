@@ -49,7 +49,9 @@ def _bayar(ctrl):
 
 # ---------- tampilan ----------
 def _katalog(ctrl):
+    """Daftar produk berbentuk baris, sama seperti halaman Manajemen Menu (tanpa ikon)."""
     with st.container(border=True):
+        st.markdown("### Daftar Produk")
         kata = st.text_input("Cari produk", placeholder="Cari produk...",
                              label_visibility="collapsed", key="cari_produk")
         kategori = st.radio("Kategori", ["Semua", *Menu.daftar_kategori()],
@@ -58,12 +60,19 @@ def _katalog(ctrl):
         if not daftar:
             st.info("Produk tidak ditemukan")
             return
-        kolom = st.columns(3)
-        for i, menu in enumerate(daftar):
-            with kolom[i % 3]:
-                st.button(f"{menu.ikon} {menu.nama} · {rupiah(menu.harga)}",
-                          key=f"tambah_{menu.id}", on_click=_tambah, args=(menu,),
-                          **LEBAR_PENUH)
+
+        lebar = [3, 2, 2, 2, 2]
+        kepala = st.columns(lebar)
+        for kolom, teks in zip(kepala, ["Nama produk", "Kategori", "Jenis", "Harga", ""]):
+            kolom.markdown(f"**{teks}**" if teks else "")
+        for menu in daftar:
+            nama, kat, jenis, harga, aksi = st.columns(lebar)
+            nama.write(menu.nama)
+            kat.write(menu.kategori)
+            jenis.write(menu.jenis)
+            harga.write(rupiah(menu.harga))
+            aksi.button("Tambah", key=f"tambah_{menu.id}", on_click=_tambah, args=(menu,),
+                        **LEBAR_PENUH)
 
 
 def _keranjang(ctrl):
@@ -82,11 +91,23 @@ def _keranjang(ctrl):
             st.caption("Keranjang kosong. Klik produk untuk menambah.")
         for item in pesanan.daftar_item:
             menu = item.menu
-            nama, minus, plus, hapus = st.columns([4, 1, 1, 1])
-            nama.markdown(f"**{menu.nama}**  \n{rupiah(menu.harga)} × {item.jumlah}")
-            minus.button("➖", key=f"min_{menu.id}", on_click=_ubah_jumlah, args=(menu, -1))
-            plus.button("➕", key=f"plus_{menu.id}", on_click=_ubah_jumlah, args=(menu, 1))
-            hapus.button("🗑️", key=f"hapus_{menu.id}", on_click=_hapus, args=(menu,))
+            with st.container(border=True):
+                nama, subtotal = st.columns([3, 2])
+                nama.markdown(f"**{menu.nama}**")
+                subtotal.markdown(
+                    f"<div style='text-align:right;font-weight:700'>{rupiah(item.hitung_subtotal())}</div>",
+                    unsafe_allow_html=True)
+                st.caption(f"{rupiah(menu.harga)} per item")
+                minus, jumlah, plus, hapus = st.columns([1, 1, 1, 2])
+                minus.button("−", key=f"min_{menu.id}", on_click=_ubah_jumlah,
+                             args=(menu, -1), **LEBAR_PENUH)
+                jumlah.markdown(
+                    f"<div style='text-align:center;font-weight:700;padding-top:.45rem'>{item.jumlah}</div>",
+                    unsafe_allow_html=True)
+                plus.button("+", key=f"plus_{menu.id}", on_click=_ubah_jumlah,
+                            args=(menu, 1), **LEBAR_PENUH)
+                hapus.button("Hapus", key=f"hapus_{menu.id}", on_click=_hapus,
+                             args=(menu,), **LEBAR_PENUH)
 
         st.markdown(f"### Total: {rupiah(total)}")
         uang = st.number_input("Nominal bayar (Rp)", min_value=0, step=1000, key="uang_bayar")
@@ -119,7 +140,7 @@ def tampilkan(ctrl):
     judul("Pemesanan", "Pilih produk, tentukan jumlah, lalu proses pembayaran.")
     if ss.struk is not None:
         _struk()
-    kiri, kanan = st.columns([2, 1], gap="large")
+    kiri, kanan = st.columns([3, 2], gap="large")
     with kiri:
         _katalog(ctrl)
     with kanan:
