@@ -89,6 +89,25 @@ def _form(ctrl):
             st.button("Batal", key="batal_ubah", on_click=_reset_form, **LEBAR_PENUH)
 
 
+# Gaya sel dibuat langsung di sini supaya rapi di semua versi style.py:
+# header diberi jarak bawah agar tidak menempel ke garis, semua sel satu baris
+# memakai tinggi yang sama dan rata tengah secara vertikal.
+GAYA_TH = "margin:0;padding:.15rem 0 .85rem 0;line-height:1.2"
+GAYA_SEL = "margin:0!important;padding:0!important;display:flex;align-items:center;min-height:2.2rem;line-height:1.2"
+
+# Jarak antar baris dipindah ke dalam baris (padding), supaya tulisan berada di
+# tengah antara dua garis dan tidak menempel ke garis bawah.
+CSS_TABEL = """<style>
+.st-key-kartu_daftar { gap: 0 !important; }
+.st-key-kartu_daftar .st-key-baris_kepala { margin-top: .6rem !important; }
+[class*="st-key-baris_menu_"] { padding: .5rem 0 !important; }
+/* Streamlit memberi teks markdown margin bawah negatif; akibatnya teks tampak
+   turun saat dirata-tengahkan. Dinolkan agar sejajar dengan tombol. */
+[class*="st-key-baris_menu_"] [data-testid="stMarkdown"],
+[class*="st-key-baris_menu_"] [data-testid="stMarkdownContainer"],
+[class*="st-key-baris_menu_"] [data-testid="stElementContainer"] { margin-bottom: 0 !important; padding-bottom: 0 !important; }
+</style>"""
+
 LEBAR_KOLOM = [2.6, 1.5, 1.7, 1.9, 1, 1.1]      # Nama produk, Kategori, Jenis, Harga, Ubah, Hapus
 
 
@@ -112,22 +131,25 @@ def _daftar(ctrl):
         with st.container(key="baris_kepala"):
             for kolom, teks in zip(st.columns(LEBAR_KOLOM, gap="small"),
                                    ["Nama produk", "Kategori", "Jenis", "Harga", "", ""]):
-                kolom.markdown(f'<div class="th">{teks}</div>', unsafe_allow_html=True)
+                kolom.markdown(f'<div class="th" style="{GAYA_TH}">{teks}</div>',
+                               unsafe_allow_html=True)
         for menu in daftar:
             with st.container(key=f"baris_menu_{menu.id}"):
                 nama, kategori, jenis, harga, ubah, hapus = st.columns(
                     LEBAR_KOLOM, gap="small", vertical_alignment="center")
-                nama.markdown(f'<div class="sel">{h(menu.ikon)} {h(menu.nama)}</div>',
+                nama.markdown(f'<div class="sel" style="{GAYA_SEL}">{h(menu.nama)}</div>',
                               unsafe_allow_html=True)
-                kategori.markdown(f'<span class="lencana">{h(menu.kategori)}</span>',
+                # Lencana dibungkus div.sel supaya tingginya sama dengan sel lain
+                kategori.markdown(f'<div class="sel" style="{GAYA_SEL}"><span class="lencana">{h(menu.kategori)}</span></div>',
                                   unsafe_allow_html=True)
-                jenis.markdown(f'<div class="sel">{h(menu.jenis)}</div>', unsafe_allow_html=True)
-                harga.markdown(f'<div class="sel">{h(rupiah(menu.harga))}</div>',
+                jenis.markdown(f'<div class="sel" style="{GAYA_SEL}">{h(menu.jenis)}</div>', unsafe_allow_html=True)
+                harga.markdown(f'<div class="sel" style="{GAYA_SEL}">{h(rupiah(menu.harga))}</div>',
                                unsafe_allow_html=True)
                 ubah.button("Ubah", key=f"mn_ubah_{menu.id}", on_click=_mulai_ubah,
                             args=(menu.id, ctrl))
                 hapus.button("Hapus", key=f"mn_hapus_{menu.id}", on_click=_minta_hapus,
                              args=(menu.id,))
+        st.markdown(CSS_TABEL, unsafe_allow_html=True)
 
 
 def tampilkan(ctrl):
